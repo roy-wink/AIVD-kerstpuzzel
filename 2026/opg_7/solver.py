@@ -17,7 +17,7 @@ BOARD = "grid_c.txt"
 
 # Optional: select a numbered finish for a target, e.g. {2: 3}.
 # By default, continue from the first finish, as before.
-FINISH_CHOICES = {}
+FINISH_CHOICES = {3: 2}
 
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
