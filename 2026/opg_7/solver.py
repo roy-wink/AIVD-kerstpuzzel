@@ -13,10 +13,10 @@ from grid import read_grid
 
 
 # Default board when running directly from an editor.
-BOARD = "grid_c.txt"
+BOARD = "grid_b.txt"
 
-# Print one example route per word before the final list.
-SHOW_MOVES = False
+# Print one example route per word before the final list. (DEBUG)
+SHOW_MOVES = True
 
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
