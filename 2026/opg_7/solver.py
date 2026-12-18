@@ -13,7 +13,7 @@ from grid import read_grid
 
 
 # Default board when running directly from an editor.
-BOARD = "grid_b.txt"
+BOARD = "grid_c.txt"
 
 # Optional: select a numbered finish for a target, e.g. {2: 3}.
 # By default, continue from the first finish, as before.

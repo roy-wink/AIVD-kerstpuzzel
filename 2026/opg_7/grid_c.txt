@@ -11,38 +11,38 @@ top = bottom reversed
 # Record each wall once, including paired walls on opposite edges.
 [walls]
 right =
-    1 7
-    2 1
-    3 8
-    3 10
-    5 7
-    6 4
-    6 10
-    7 10
-    9 5
+    1  7
+    2  1
+    3  8
+    3  10
+    5  7
+    6  4
+    6  10
+    7  10
+    9  5
 bottom =
-    1 2
-    3 5
-    4 1
-    5 7
-    6 5
-    8 9
-    9 3
+    1  2
+    3  5
+    4  1
+    5  7
+    6  5
+    8  9
+    9  3
     10 7
     10 10
 
 # Starting positions: row column
 [robots]
-red =    10  1
+red    = 10  1
 yellow =  1 10
-blue =   10 10
-green =   1  1
+blue   = 10 10
+green  =  1  1
 
 # One target per line: robot row column letter
 [targets]
 order =
     blue    5 5     I
-    yellow  2 9     K
-    red     9 3     Z
+    yellow  2 9     L
+    red     9 3     Y
     green   8 7     B
     blue    2 6     F
