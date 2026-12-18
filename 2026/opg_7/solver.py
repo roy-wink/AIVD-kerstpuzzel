@@ -15,6 +15,10 @@ from grid import read_grid
 # Default board when running directly from an editor.
 BOARD = "grid_b.txt"
 
+# Optional: select a numbered finish for a target, e.g. {2: 3}.
+# By default, continue from the first finish, as before.
+FINISH_CHOICES = {}
+
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
     "up": ("top", -1, 0),
@@ -57,8 +61,8 @@ def slide(grid, start, direction, occupied):
     return position if position != start else None
 
 
-def solve(grid, robots, target_robot, target):
-    """Return a shortest list of moves, or None if the target is unreachable."""
+def shortest_finishes(grid, robots, target_robot, target):
+    """Return one shortest route per distinct final robot configuration."""
     if target_robot not in robots:
         raise ValueError(f"Unknown robot: {target_robot}")
     for row, column in [*robots.values(), target]:
@@ -76,15 +80,23 @@ def solve(grid, robots, target_robot, target):
     parents = {start: None}
 
     while grids:
+        # This entire layer is already deduplicated by the parents dictionary.
+        # Check all of it before generating any states one move deeper.
+        finishes = []
+        for state in grids:
+            if state[target_index] != target:
+                continue
+            positions = dict(zip(names, state))
+            steps = []
+            while parents[state] is not None:
+                state, move = parents[state]
+                steps.append(move)
+            finishes.append((steps[::-1], positions))
+        if finishes:
+            return finishes
+
         new_grids = []
         for state in grids:
-            if state[target_index] == target:
-                steps = []
-                while parents[state] is not None:
-                    state, move = parents[state]
-                    steps.append(move)
-                return steps[::-1]
-
             for i, robot in enumerate(names):
                 occupied = set(state)
                 occupied.remove(state[i])
@@ -100,24 +112,40 @@ def solve(grid, robots, target_robot, target):
                     new_grids.append(new_state)
         grids = new_grids
 
-    return None
+    return []
 
 
-def solve_sequence(grid, robots, target_robots, targets):
-    """Yield each target's moves and final positions, stopping on failure."""
+def solve(grid, robots, target_robot, target):
+    """Return the first shortest route for callers that only need one."""
+    finishes = shortest_finishes(grid, robots, target_robot, target)
+    return finishes[0][0] if finishes else None
+
+
+def solve_sequence(grid, robots, target_robots, targets, choices=None, report=False):
+    """Continue from the chosen finish for each target, including helper robots."""
     if len(target_robots) != len(targets):
         raise ValueError("Each target needs exactly one robot.")
 
     positions = robots.copy()
-    for robot, target in zip(target_robots, targets):
-        steps = solve(grid, positions, robot, target)
-        if steps is not None:
-            # Carry all moves forward, including those of helper robots.
-            for move in steps:
-                positions[move.robot] = move.end
-        yield robot, target, steps, positions.copy()
-        if steps is None:
+    for index, (robot, target) in enumerate(zip(target_robots, targets), 1):
+        finishes = shortest_finishes(grid, positions, robot, target)
+        if report:
+            print(f"Target {index}: {robot} to {target}")
+            print(f"Unique shortest finishes: {len(finishes)}")
+        if not finishes:
+            yield robot, target, None, positions.copy()
             return
+
+        choice = (choices or {}).get(index, 1)
+        if not 1 <= choice <= len(finishes):
+            raise ValueError(f"Target {index}: choose a finish from 1 to {len(finishes)}.")
+        if report and len(finishes) > 1:
+            for number, (_, final) in enumerate(finishes, 1):
+                marker = " (selected)" if number == choice else ""
+                print(f"  {number}. {final}{marker}")
+
+        steps, positions = finishes[choice - 1]
+        yield robot, target, steps, positions.copy()
 
 
 def shift_letter(letter, moves):
@@ -132,9 +160,8 @@ def run(board):
         raise ValueError("The board needs [robots] and [targets] sections.")
     names, targets, letters = zip(*grid.targets)
     word = ""
-    results = solve_sequence(grid, grid.robots, names, targets)
+    results = solve_sequence(grid, grid.robots, names, targets, FINISH_CHOICES, report=True)
     for index, (robot, target, steps, positions) in enumerate(results, 1):
-        print(f"Target {index}: {robot} to {target}")
         if steps is None:
             print("No solution from the current positions.")
             return
