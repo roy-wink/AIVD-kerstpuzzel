@@ -4,6 +4,7 @@ Uses a Breadth-First Search. Fine for now
 Coordinates are (row, column), starting at 1.
 """
 
+import time
 import argparse
 from pathlib import Path
 from typing import NamedTuple
@@ -150,6 +151,7 @@ def run(board):
 
 
 if __name__ == "__main__":
+    start_time = time.time()
     parser = argparse.ArgumentParser(description="Solve an ordered set of robot targets.")
     parser.add_argument("board", nargs="?", help="Board letter or path to a grid file")
     choice = parser.parse_args().board
@@ -160,3 +162,4 @@ if __name__ == "__main__":
     else:
         board = Path(choice)
     run(board)
+    print(f'\nRuntime: {time.time() - start_time:.2f} seconds')
