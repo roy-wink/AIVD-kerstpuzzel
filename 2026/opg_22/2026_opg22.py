@@ -12,6 +12,8 @@ USE_WORDLIST = True
 USE_WIKI = True
 USE_WIKI_LOS = True
 
+RANKING = False  # Optioneel, zie ranking.py voor ONLINE en DIEPTE
+
 # ================================================
 
 MAP = Path(__file__).resolve().parent
@@ -284,3 +286,8 @@ if __name__ == "__main__":
 
     print(f"\nZoektijd combinaties: {einde - tussen:.2f} seconden")
     print(f"Totale rekentijd: {einde - start:.2f} seconden")
+
+    if RANKING:
+        from ranking import DIEPTE, ONLINE, rangschik
+
+        rangschik(MAP / f"{ANTWOORD}_combinaties.txt", ONLINE, DIEPTE)
