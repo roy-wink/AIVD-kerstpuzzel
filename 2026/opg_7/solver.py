@@ -15,9 +15,8 @@ from grid import read_grid
 # Default board when running directly from an editor.
 BOARD = "grid_c.txt"
 
-# Optional: select a numbered finish for a target, e.g. {2: 3}.
-# By default, continue from the first finish, as before.
-FINISH_CHOICES = {3: 2}
+# Print one example route per word before the final list.
+SHOW_MOVES = False
 
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
@@ -121,60 +120,69 @@ def solve(grid, robots, target_robot, target):
     return finishes[0][0] if finishes else None
 
 
-def solve_sequence(grid, robots, target_robots, targets, choices=None, report=False):
-    """Continue from the chosen finish for each target, including helper robots."""
-    if len(target_robots) != len(targets):
-        raise ValueError("Each target needs exactly one robot.")
-
-    positions = robots.copy()
-    for index, (robot, target) in enumerate(zip(target_robots, targets), 1):
-        finishes = shortest_finishes(grid, positions, robot, target)
-        if report:
-            print(f"Target {index}: {robot} to {target}")
-            print(f"Unique shortest finishes: {len(finishes)}")
-        if not finishes:
-            yield robot, target, None, positions.copy()
-            return
-
-        choice = (choices or {}).get(index, 1)
-        if not 1 <= choice <= len(finishes):
-            raise ValueError(f"Target {index}: choose a finish from 1 to {len(finishes)}.")
-        if report and len(finishes) > 1:
-            for number, (_, final) in enumerate(finishes, 1):
-                marker = " (selected)" if number == choice else ""
-                print(f"  {number}. {final}{marker}")
-
-        steps, positions = finishes[choice - 1]
-        yield robot, target, steps, positions.copy()
-
-
 def shift_letter(letter, moves):
     """Advance a target letter by the number of moves, wrapping after Z."""
     return chr(ord("A") + (ord(letter) - ord("A") + moves) % 26)
 
 
-def run(board):
-    """Load a board and print the moves for each target in order."""
+def solve_sequence(grid, report=False):
+    """Keep every word formed by taking a shortest route from each starting state."""
+    names = tuple(grid.robots)
+    # Each board maps word prefixes to one example route per prefix.
+    states = {tuple(grid.robots.values()): {"": ()}}
+    for index, (robot, target, letter) in enumerate(grid.targets, 1):
+        next_states = {}
+        for state, prefixes in states.items():
+            positions = dict(zip(names, state))
+            # Prefixes sharing this board can reuse the same search.
+            for moves, final in shortest_finishes(grid, positions, robot, target):
+                shifted = shift_letter(letter, len(moves))
+                key = tuple(final[name] for name in names)
+                results = next_states.setdefault(key, {})
+                for prefix, route in prefixes.items():
+                    results.setdefault(prefix + shifted, route + (moves,))
+        states = next_states
+        if report:
+            print(f"Target {index}: {robot} to {target} | Unique boards: {len(states)}")
+        if not states:
+            break
+
+    # Only the completed word matters once no targets remain.
+    words = {}
+    for prefixes in states.values():
+        for word, route in prefixes.items():
+            words.setdefault(word, route)
+    return words
+
+
+def print_route(grid, word, route):
+    """Print one reproducible route for a completed word."""
+    positions = grid.robots.copy()
+    print(f"\nWord: {word}")
+    for index, moves in enumerate(route, 1):
+        robot, target, letter = grid.targets[index - 1]
+        print(f"Target {index}: {robot} to {target}")
+        print(f"Letter: {letter} + {len(moves)} = {word[index - 1]}")
+        for number, move in enumerate(moves, 1):
+            print(f"{number:2}. {move.robot:6} {move.direction:5} {move.start} -> {move.end}")
+            positions[move.robot] = move.end
+        print(f"Final positions: {positions}")
+
+
+def run(board, show_moves=SHOW_MOVES):
+    """Print all distinct words in alphabetical order."""
     grid = read_grid(board)
     if not grid.robots or not grid.targets:
         raise ValueError("The board needs [robots] and [targets] sections.")
-    names, targets, letters = zip(*grid.targets)
-    word = ""
-    results = solve_sequence(grid, grid.robots, names, targets, FINISH_CHOICES, report=True)
-    for index, (robot, target, steps, positions) in enumerate(results, 1):
-        if steps is None:
-            print("No solution from the current positions.")
-            return
-        letter = letters[index - 1]
-        shifted = shift_letter(letter, len(steps))
-        word += shifted
-        print(f"Moves: {len(steps)}")
-        print(f"Letter: {letter} + {len(steps)} = {shifted}")
-        for number, move in enumerate(steps, 1):
-            print(f"{number:2}. {move.robot:6} {move.direction:5} {move.start} -> {move.end}")
-        print(f"Final positions: {positions}\n")
-    print(f"Word: {word}")
-    return word
+    routes = solve_sequence(grid, report=True)
+    words = sorted(routes)
+    if show_moves:
+        for word in words:
+            print_route(grid, word, routes[word])
+    print(f"\nPossible words ({len(words)}):")
+    for word in words:
+        print(word)
+    return words
 
 
 if __name__ == "__main__":
