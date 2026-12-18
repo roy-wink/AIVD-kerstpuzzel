@@ -11,6 +11,7 @@ ANTWOORD = "AAAAABCCCEEEEHHIIIIIKKLMNOOORRRSSSSSTTYY"
 USE_WORDLIST = True
 USE_WIKI = True
 USE_WIKI_LOS = True
+USE_FOOD = False
 
 RANKING = False  # Optioneel, zie ranking.py voor ONLINE en DIEPTE
 
@@ -53,6 +54,9 @@ def zoek(antwoord):
 
     # Selecteer woordenlijsten
     bestanden = []
+
+    if USE_FOOD:
+        bestanden.append("food.txt")
 
     if USE_WORDLIST:
         bestanden.append("wordlist.txt")
