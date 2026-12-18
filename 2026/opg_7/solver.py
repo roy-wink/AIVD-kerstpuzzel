@@ -21,8 +21,6 @@ DIRECTIONS = {
     "left": ("left", 0, -1),
     "right": ("right", 0, 1),
 }
-# After crossing an edge, move inward from the entry side.
-INWARD = {"top": "down", "bottom": "up", "left": "right", "right": "left"}
 
 
 class Move(NamedTuple):
@@ -44,8 +42,7 @@ def slide(grid, start, direction, occupied):
             break
 
         if edge in grid.overflow:
-            next_position, entry = grid.overflow[edge]
-            direction = INWARD[entry]
+            next_position, direction = grid.cross_edge(position, side)
         else:
             row, column = position
             next_position = (row + dr, column + dc)

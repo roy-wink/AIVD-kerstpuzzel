@@ -6,6 +6,10 @@ from pathlib import Path
 import sys
 
 
+# After crossing an edge, move inward from the entry side.
+INWARD = {"top": "down", "bottom": "up", "left": "right", "right": "left"}
+
+
 @dataclass
 class Grid:
     rows: int
@@ -14,6 +18,11 @@ class Grid:
     overflow: dict   # (position, exit side) -> (new position, entry side)
     robots: dict = field(default_factory=dict)
     targets: list = field(default_factory=list)
+
+    def cross_edge(self, position, side):
+        """Return the destination and travel direction for a paired edge."""
+        destination, entry = self.overflow[position, side]
+        return destination, INWARD[entry]
 
 
 def read_grid(filename):
