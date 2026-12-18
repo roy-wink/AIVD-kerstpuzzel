@@ -1,0 +1,32 @@
+# Puzzle 7a. The top-left cell is (1, 1).
+[size]
+rows = 7
+columns = 8
+
+# Each line connects two edges in both directions.
+# Count from left to right or from top to bottom.
+# same = first to first, reversed = first to last.
+[overflow]
+left = right same
+top = bottom same
+
+# List each wall by row and column under the corresponding side.
+[walls]
+right =
+    1 3
+    2 2
+    2 7
+    3 5
+    4 6
+    5 1
+    6 4
+    7 5
+bottom =
+    1 4
+    2 2
+    2 8
+    3 5
+    4 7
+    5 2
+    6 4
+    6 6
