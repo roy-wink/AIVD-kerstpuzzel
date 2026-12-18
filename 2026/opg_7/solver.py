@@ -4,18 +4,15 @@ Uses a Breadth-First Search. Fine for now
 Coordinates are (row, column), starting at 1.
 """
 
+import argparse
 from pathlib import Path
 from typing import NamedTuple
 
 from grid import read_grid
 
 
-BOARD = Path(__file__).with_name("grid_a.txt")
-ROBOTS = {"red": (1, 3), 
-          "yellow": (2, 8), 
-          "blue": (5, 4)}
-TARGET_ROBOT =  ["blue", "red",  "yellow", "red",  "blue"]
-TARGET =        [(4, 5), (3, 7), (6, 3),   (1, 6), (5, 6)]
+# Default board when running directly from an editor.
+BOARD = "grid_b.txt"
 
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
@@ -125,10 +122,13 @@ def solve_sequence(grid, robots, target_robots, targets):
             return
 
 
-def run(board, robots, target_robots, targets):
+def run(board):
     """Load a board and print the moves for each target in order."""
     grid = read_grid(board)
-    results = solve_sequence(grid, robots, target_robots, targets)
+    if not grid.robots or not grid.targets:
+        raise ValueError("The board needs [robots] and [targets] sections.")
+    names, targets = zip(*grid.targets)
+    results = solve_sequence(grid, grid.robots, names, targets)
     for index, (robot, target, steps, positions) in enumerate(results, 1):
         print(f"Target {index}: {robot} to {target}")
         if steps is None:
@@ -141,4 +141,13 @@ def run(board, robots, target_robots, targets):
 
 
 if __name__ == "__main__":
-    run(BOARD, ROBOTS, TARGET_ROBOT, TARGET)
+    parser = argparse.ArgumentParser(description="Solve an ordered set of robot targets.")
+    parser.add_argument("board", nargs="?", help="Board letter or path to a grid file")
+    choice = parser.parse_args().board
+    if choice is None:
+        board = Path(__file__).with_name(BOARD)
+    elif len(choice) == 1 and choice.isalpha():
+        board = Path(__file__).with_name(f"grid_{choice.lower()}.txt")
+    else:
+        board = Path(choice)
+    run(board)

@@ -39,3 +39,19 @@ bottom =
     8 6
     8 7
     8 8
+
+# Starting positions: row column
+[robots]
+red = 4 2
+yellow = 6 5
+blue = 2 7
+
+# One target per line: robot row column
+[targets]
+order =
+    yellow 3 4
+    blue 8 1
+    red 6 6
+    yellow 5 2
+    red 2 1
+    blue 4 8

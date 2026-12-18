@@ -1,7 +1,7 @@
 """Read a puzzle 7 board. Positions are one-based (row, column) pairs."""
 
 from configparser import ConfigParser
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import sys
 
@@ -12,6 +12,8 @@ class Grid:
     columns: int
     walls: set       # ((row, column), side), recorded from both cells
     overflow: dict   # (position, exit side) -> (new position, entry side)
+    robots: dict = field(default_factory=dict)
+    targets: list = field(default_factory=list)
 
 
 def read_grid(filename):
@@ -70,7 +72,28 @@ def read_grid(filename):
             else:
                 walls.add(((r + 1, c), "top"))
 
-    return Grid(rows, columns, walls, overflow)
+    def position(text):
+        row, column = map(int, text.split())
+        if not (1 <= row <= rows and 1 <= column <= columns):
+            raise ValueError(f"Position outside the board: {text}")
+        return row, column
+
+    robots = {}
+    if "robots" in config:
+        for name, coordinates in config["robots"].items():
+            robots[name] = position(coordinates)
+
+    targets = []
+    if "targets" in config:
+        for line in config["targets"]["order"].splitlines():
+            if not line.strip():
+                continue
+            name, coordinates = line.split(maxsplit=1)
+            if name not in robots:
+                raise ValueError(f"Unknown target robot: {name}")
+            targets.append((name, position(coordinates)))
+
+    return Grid(rows, columns, walls, overflow, robots, targets)
 
 
 if __name__ == "__main__":
