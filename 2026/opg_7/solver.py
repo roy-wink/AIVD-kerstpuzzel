@@ -119,22 +119,34 @@ def solve_sequence(grid, robots, target_robots, targets):
             return
 
 
+def shift_letter(letter, moves):
+    """Advance a target letter by the number of moves, wrapping after Z."""
+    return chr(ord("A") + (ord(letter) - ord("A") + moves) % 26)
+
+
 def run(board):
     """Load a board and print the moves for each target in order."""
     grid = read_grid(board)
     if not grid.robots or not grid.targets:
         raise ValueError("The board needs [robots] and [targets] sections.")
-    names, targets = zip(*grid.targets)
+    names, targets, letters = zip(*grid.targets)
+    word = ""
     results = solve_sequence(grid, grid.robots, names, targets)
     for index, (robot, target, steps, positions) in enumerate(results, 1):
         print(f"Target {index}: {robot} to {target}")
         if steps is None:
             print("No solution from the current positions.")
-            break
+            return
+        letter = letters[index - 1]
+        shifted = shift_letter(letter, len(steps))
+        word += shifted
         print(f"Moves: {len(steps)}")
+        print(f"Letter: {letter} + {len(steps)} = {shifted}")
         for number, move in enumerate(steps, 1):
             print(f"{number:2}. {move.robot:6} {move.direction:5} {move.start} -> {move.end}")
         print(f"Final positions: {positions}\n")
+    print(f"Word: {word}")
+    return word
 
 
 if __name__ == "__main__":

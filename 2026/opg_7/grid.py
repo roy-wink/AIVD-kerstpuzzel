@@ -81,26 +81,31 @@ def read_grid(filename):
             else:
                 walls.add(((r + 1, c), "top"))
 
-    def position(text):
-        row, column = map(int, text.split())
+    def position(row, column):
+        row, column = int(row), int(column)
         if not (1 <= row <= rows and 1 <= column <= columns):
-            raise ValueError(f"Position outside the board: {text}")
+            raise ValueError(f"Position outside the board: {(row, column)}")
         return row, column
 
     robots = {}
     if "robots" in config:
         for name, coordinates in config["robots"].items():
-            robots[name] = position(coordinates)
+            robots[name] = position(*coordinates.split())
 
     targets = []
     if "targets" in config:
         for line in config["targets"]["order"].splitlines():
             if not line.strip():
                 continue
-            name, coordinates = line.split(maxsplit=1)
+            fields = line.split()
+            if len(fields) != 4:
+                raise ValueError(f"Expected robot, row, column and letter: {line}")
+            name, row, column, letter = fields
+            if len(letter) != 1 or not letter.isascii() or not letter.isalpha():
+                raise ValueError(f"Expected a single letter A-Z: {letter}")
             if name not in robots:
                 raise ValueError(f"Unknown target robot: {name}")
-            targets.append((name, position(coordinates)))
+            targets.append((name, position(row, column), letter.upper()))
 
     return Grid(rows, columns, walls, overflow, robots, targets)
 

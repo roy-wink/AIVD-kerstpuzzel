@@ -46,7 +46,7 @@ red =    4 2
 yellow = 6 5
 blue =   2 7
 
-# One target per line: robot row column
+# One target per line: robot row column letter
 [targets]
 order =
     yellow  3 4     I
