@@ -1,4 +1,4 @@
-"""Find a shortest sequence of slides. Coordinates are (row, column), starting at 1."""
+"""Find a shortest route per target in order. Coordinates are (row, column), starting at 1."""
 
 from pathlib import Path
 from typing import NamedTuple
@@ -8,8 +8,8 @@ from grid import read_grid
 
 BOARD = Path(__file__).with_name("grid_a.txt")
 ROBOTS = {"red": (1, 3), "yellow": (2, 8), "blue": (5, 4)}
-TARGET_ROBOT = "red"
-TARGET = (7, 5)
+TARGET_ROBOT = ["blue", "red"]
+TARGET = [(4, 5), (3, 7)]
 
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
@@ -102,12 +102,32 @@ def solve(grid, robots, target_robot, target):
     return None
 
 
+def solve_sequence(grid, robots, target_robots, targets):
+    """Yield each target's moves and final positions, stopping on failure."""
+    if len(target_robots) != len(targets):
+        raise ValueError("Each target needs exactly one robot.")
+
+    positions = robots.copy()
+    for robot, target in zip(target_robots, targets):
+        steps = solve(grid, positions, robot, target)
+        if steps is not None:
+            # Carry all moves forward, including those of helper robots.
+            for move in steps:
+                positions[move.robot] = move.end
+        yield robot, target, steps, positions.copy()
+        if steps is None:
+            return
+
+
 if __name__ == "__main__":
     grid = read_grid(BOARD)
-    steps = solve(grid, ROBOTS, TARGET_ROBOT, TARGET)
-    if steps is None:
-        print("No solution found.")
-    else:
-        print(f"Shortest route for {TARGET_ROBOT} to {TARGET}: {len(steps)} moves")
+    results = solve_sequence(grid, ROBOTS, TARGET_ROBOT, TARGET)
+    for index, (robot, target, steps, positions) in enumerate(results, 1):
+        print(f"Target {index}: {robot} to {target}")
+        if steps is None:
+            print("No solution from the current positions.")
+            break
+        print(f"Moves: {len(steps)}")
         for number, move in enumerate(steps, 1):
             print(f"{number:2}. {move.robot:6} {move.direction:5} {move.start} -> {move.end}")
+        print(f"Final positions: {positions}\n")
