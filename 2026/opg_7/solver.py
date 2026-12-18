@@ -125,9 +125,10 @@ def solve_sequence(grid, robots, target_robots, targets):
             return
 
 
-if __name__ == "__main__":
-    grid = read_grid(BOARD)
-    results = solve_sequence(grid, ROBOTS, TARGET_ROBOT, TARGET)
+def run(board, robots, target_robots, targets):
+    """Load a board and print the moves for each target in order."""
+    grid = read_grid(board)
+    results = solve_sequence(grid, robots, target_robots, targets)
     for index, (robot, target, steps, positions) in enumerate(results, 1):
         print(f"Target {index}: {robot} to {target}")
         if steps is None:
@@ -137,3 +138,7 @@ if __name__ == "__main__":
         for number, move in enumerate(steps, 1):
             print(f"{number:2}. {move.robot:6} {move.direction:5} {move.start} -> {move.end}")
         print(f"Final positions: {positions}\n")
+
+
+if __name__ == "__main__":
+    run(BOARD, ROBOTS, TARGET_ROBOT, TARGET)

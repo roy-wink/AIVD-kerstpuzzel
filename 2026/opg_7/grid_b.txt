@@ -1,0 +1,41 @@
+# Puzzle 7b. The top-left cell is (1, 1).
+[size]
+rows = 8
+columns = 8
+
+# Each line connects two edges in both directions.
+# Count from left to right or from top to bottom.
+# same = first to first, reversed = first to last.
+[overflow]
+left = right reversed
+top = bottom same
+
+# List each wall by row and column under the corresponding side.
+# The left wall at (1, 1) is the right wall at (8, 8).
+# The bottom of row 8 also closes the top of row 1.
+[walls]
+right =
+    2 4
+    3 1
+    5 4
+    6 3
+    6 8
+    7 3
+    8 6
+    8 8
+bottom =
+    1 4
+    2 7
+    3 2
+    3 5
+    3 6
+    5 3
+    7 1
+    8 1
+    8 2
+    8 3
+    8 4
+    8 5
+    8 6
+    8 7
+    8 8
