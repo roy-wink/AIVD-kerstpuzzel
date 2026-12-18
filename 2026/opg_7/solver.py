@@ -1,4 +1,8 @@
-"""Find a shortest route per target in order. Coordinates are (row, column), starting at 1."""
+"""
+Find a shortest route per target in order. 
+Uses a Breadth-First Search. Fine for now
+Coordinates are (row, column), starting at 1.
+"""
 
 from pathlib import Path
 from typing import NamedTuple
@@ -7,9 +11,11 @@ from grid import read_grid
 
 
 BOARD = Path(__file__).with_name("grid_a.txt")
-ROBOTS = {"red": (1, 3), "yellow": (2, 8), "blue": (5, 4)}
-TARGET_ROBOT = ["blue", "red"]
-TARGET = [(4, 5), (3, 7)]
+ROBOTS = {"red": (1, 3), 
+          "yellow": (2, 8), 
+          "blue": (5, 4)}
+TARGET_ROBOT =  ["blue", "red",  "yellow", "red",  "blue"]
+TARGET =        [(4, 5), (3, 7), (6, 3),   (1, 6), (5, 6)]
 
 # Direction -> (wall to check, row change, column change)
 DIRECTIONS = {
