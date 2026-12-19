@@ -8,7 +8,7 @@ from pathlib import Path
 
 from categories import CACHE, DUMP, MAP, aanvullen, titels
 
-ANTWOORD = "AAAAACDDDNIOOILNRST"  # Voorbeeld uit de opgave, in de volgorde van het bestand
+ANTWOORD = "AAAAABCCCEEEEHHIIIIIKKLMNOOORRRSSSSSTTYY"  # Voorbeeld uit de opgave, in de volgorde van het bestand
 ONLINE = False
 DIEPTE = 1  # 0 = directe categorieën, 1 of 2 = ook bovenliggende categorieën
 
