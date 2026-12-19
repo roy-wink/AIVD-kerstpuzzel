@@ -6,7 +6,7 @@ from time import perf_counter
 
 # ================= INSTELLINGEN =================
 
-ANTWOORD = "AAAAABCCCEEEEHHIIIIIKKLMNOOORRRSSSSSTTYY"
+ANTWOORD = "AAAACEEIKLLMNOOSTU"
 
 USE_WORDLIST = True
 USE_WIKI = True

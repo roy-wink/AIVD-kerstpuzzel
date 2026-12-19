@@ -8,7 +8,11 @@ from pathlib import Path
 
 from categories import CACHE, DUMP, MAP, aanvullen, titels
 
+<<<<<<< Updated upstream
 ANTWOORD = "AAAAABCCCEEEEHHIIIIIKKLMNOOORRRSSSSSTTYY"  # Voorbeeld uit de opgave, in de volgorde van het bestand
+=======
+ANTWOORD = "AAAACEEIKLLMNOOSTU" 
+>>>>>>> Stashed changes
 ONLINE = False
 DIEPTE = 1  # 0 = directe categorieën, 1 of 2 = ook bovenliggende categorieën
 
